@@ -1,0 +1,35 @@
+# Changelog
+
+Alle nennenswerten Änderungen an **Brettwerk** werden in dieser Datei dokumentiert.  
+Das Projekt orientiert sich an [Semantic Versioning](https://semver.org/lang/de/).
+
+---
+
+## [1.0.0] – 2026-12-13
+
+Erstes öffentliches Release von **Brettwerk** ([`swiss.html`](swiss.html)).
+
+### Hinzugefügt
+- **Single-File Schweizer-System Turniermanager:** Komplett offline-fähige Web-Anwendung in einer einzigen HTML-Datei ohne externe Abhängigkeiten.
+- **Direkt teilbare HTML-Speicherung (`HTML speichern`):**
+  - Einbettung des gesamten Turnierstands direkt in die `.html`-Datei zum einfachen Weitergeben per E-Mail, Messenger, Cloud oder Webseite – ohne separate JSON-Datei.
+  - Live-Auto-Save direkt in die verknüpfte `.html`-Datei in Chromium-Browsern (Chrome, Edge, Brave) über die *File System Access API*; direkter HTML-Download als Fallback in allen anderen Browsern.
+  - Isolierte Speicherung pro Turnier-ID zur Vermeidung von `localStorage`-Konflikten beim parallelen Öffnen mehrerer Turnierdateien.
+- **FIDE-konforme Paarungs- & Farb-Engine:**
+  - Punktgruppenpaarung (FIDE-Dutch-Stil) mit Backtracking-Solver und striktem Wiederholungsverbot.
+  - Strikte FIDE-Farbregeln (`|Weiß − Schwarz| ≤ 2` zu jedem Zeitpunkt bzw. garantiert `±1` nach ungerader Partieanzahl, niemals `3×` dieselbe Farbe in Folge, Minimierung von Farbkonflikten innerhalb jeder Punktgruppe, alternierende Brettfarben ab Runde 1).
+  - Automatische Spielfrei-Vergabe (*Bye*) an den letztplatzierten aktiven Spieler ohne bisheriges Spielfrei.
+  - Manuelles Tauschen von Paarungen per Dropdown inkl. Warn-Badges bei Wiederholungen oder FIDE-Farbverstößen.
+- **Spieler- & Rundenverwaltung:**
+  - Einzel-Eingabe und kommagetrennter CSV-Bulk-Import (Name, m/w, Wertungszahl, Team, Geburtsjahr, Wettkampfgruppe).
+  - Rückzug (*Withdrawn*) und Reaktivierung von Spielern während eines laufenden Turniers unter Beibehaltung bisheriger Ergebnisse.
+  - Unterstützung für Einzelpartien sowie Mini-Matches (mehrere Partien pro Paarung mit Brettpunkten als erster Feinwertung).
+  - Punkteanzeige (Stand zu Rundenbeginn) direkt hinter den Spielernamen in der Paarungsübersicht.
+- **Tabellen & Sonderwertungen:**
+  - Einzeltabelle mit Buchholz-Feinwertung (Spielfrei zählt als virtueller Gegner mit der eigenen Punktzahl), S–U–N-Bilanz und alternierender Zeilenfärbung für bessere Lesbarkeit.
+  - Automatische Auswertung und farbliche Hervorhebung für *Gesamtsieger(in)* und *Beste Spielerin* pro Wettkampfgruppe.
+  - Automatische Team-Wertung über die Punktesumme (und Buchholz-Summe) der Top-4-Spieler je Team.
+- **JSON-Backup & Zweisprachigkeit:**
+  - Manueller JSON-Export und -Import (Import unterstützt sowohl `.json`- als auch gespeicherte `.html`-Dateien) sowie automatisches JSON-Sicherheitsbackup vor einem Turnier-Reset.
+  - Umschaltbare Benutzeroberfläche auf Deutsch (`DE`) und Englisch (`EN`).
+  - Versionsanzeige (`v1.0.0`) im Header sowie Schema-Versionierung (`version: 1`) in gespeicherten Turnierdaten.
