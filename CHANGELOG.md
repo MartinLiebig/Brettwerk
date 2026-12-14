@@ -5,6 +5,19 @@ Das Projekt orientiert sich an [Semantic Versioning](https://semver.org/lang/de/
 
 ---
 
+## [1.1.0] – 2026-12-14
+
+### Hinzugefügt
+- **DSB-DWZ-Updater-Skript ([`scripts/update-dsb-db.py`](scripts/update-dsb-db.py)):**
+  - Lädt den aktuellen DSB-CSV-Export (`LV-0-csv.zip` für ganz Deutschland oder optional einzelne Landesverbände wie `--lv 6` für NRW) ohne externe Python-Abhängigkeiten herunter und kompiliert `spieler.csv` + `vereine.csv` in eine kompakte JSON-Datei (`dsb-players.json`).
+  - Unterstützt optionale Filter (`--lv`, `--club`, `--active-only`, `--zip`, `-o`).
+- **Spielerdatenbank-Import & Live-Autovervollständigung in [`swiss.html`](swiss.html):**
+  - Neuer Button **„Spieler importieren"** (*Import Players*) zum Laden der kompilierten DSB-JSON-Datei (oder eigener Spieler-JSON-Arrays) mit Suche nach Name, Verein oder ZPS, DWZ/FIDE-Elo-Umschaltung, optionaler Gruppenzuweisung, Duplikaterkennung und Einzel- sowie Mehrfachübernahme.
+  - **Live-Dropdown direkt im normalen Spieler-Namensfeld** (`↑`/`↓` + `Enter` oder Klick) zum automatischen Ausfüllen von Name, `m/w`, Team/Verein, Wertungszahl und Geburtsjahr.
+  - Automatisches Zwischenspeichern der geladenen Datenbank im Browser (`IndexedDB`) inkl. Auto-Load beim Öffnen – ohne die Datenbank in gespeicherte `.html`-Turnierdateien einzubetten.
+
+---
+
 ## [1.0.0] – 2026-12-13
 
 Erstes öffentliches Release von **Brettwerk** ([`swiss.html`](swiss.html)).

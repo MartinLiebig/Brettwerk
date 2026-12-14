@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Brettwerk — Swiss Tournament Bracket v1.0.0
+  Brettwerk — Swiss Tournament Bracket v1.1.0
   Copyright (c) 2026 Martin Liebig - SV Bottrop 1921
   Licensed under the MIT License. See LICENSE file for details.
 -->
@@ -345,6 +345,62 @@
     font-size: 14px;
   }
   .modal .radio-option input { margin-top: 3px; }
+  .modal.modal-wide { max-width: 780px; }
+  .db-results-wrap {
+    max-height: 360px;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    margin: 10px 0;
+    background: var(--panel-2);
+  }
+  .db-results-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .db-results-table thead th {
+    position: sticky;
+    top: 0;
+    background: var(--panel);
+    z-index: 1;
+    padding: 7px 8px;
+  }
+  .db-results-table td { padding: 6px 8px; }
+  .db-results-table tbody tr:hover { background: rgba(79, 140, 255, 0.08); }
+  .db-results-table tr.db-in-tournament { opacity: 0.6; }
+  .db-quick-add { padding: 3px 9px; font-size: 12px; }
+  .player-ac-wrap { position: relative; display: inline-flex; }
+  .player-ac-menu {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    min-width: 380px;
+    max-width: min(520px, 90vw);
+    max-height: 280px;
+    overflow-y: auto;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+    z-index: 200;
+    display: none;
+  }
+  .player-ac-menu.open { display: block; }
+  .player-ac-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 10px;
+    cursor: pointer;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .player-ac-item:last-child { border-bottom: none; }
+  .player-ac-item:hover, .player-ac-item.active { background: rgba(79, 140, 255, 0.16); }
+  .player-ac-item.in-tour { opacity: 0.6; }
+  .player-ac-main { display: flex; flex-direction: column; min-width: 0; }
+  .player-ac-name { font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .player-ac-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .player-ac-meta { font-size: 12px; color: var(--muted); white-space: nowrap; text-align: right; }
+  .player-ac-rating { color: var(--text); font-weight: 600; }
 </style>
 </head>
 <body>
@@ -354,7 +410,7 @@
   <div class="title-row">
     <h1 data-i18n="appTitle">Swiss Tournament Bracket</h1>
     <span class="club-tag">&#9822; SV Bottrop 1921</span>
-    <span class="version-tag" id="versionBadge">v1.0.0</span>
+    <span class="version-tag" id="versionBadge">v1.1.0</span>
   </div>
   <div class="row">
     <div class="lang-toggle" role="group" aria-label="Language">
@@ -391,7 +447,10 @@
     <div style="height:12px;"></div>
 
     <div class="row" style="margin-bottom:12px;">
-      <input type="text" id="playerName" data-i18n-placeholder="playerNamePlaceholder" placeholder="Player name" style="width:180px;">
+      <div class="player-ac-wrap">
+        <input type="text" id="playerName" autocomplete="off" data-i18n-placeholder="playerNamePlaceholder" placeholder="Player name" style="width:180px;">
+        <div class="player-ac-menu" id="playerAcMenu" role="listbox"></div>
+      </div>
       <select id="playerGender" class="field-select" style="width:85px;" aria-label="Gender">
         <option value="">&ndash;</option>
         <option value="w">w</option>
@@ -405,6 +464,8 @@
       <datalist id="groupSuggestions"></datalist>
       <button id="addPlayerBtn" data-i18n="addPlayer">Add Player</button>
       <span class="flex-grow"></span>
+      <button type="button" class="secondary" id="importDbBtn" data-i18n="importPlayersDb">Import Players (DB)</button>
+      <input type="file" id="importDbFile" accept=".json,application/json" style="display:none">
       <button class="secondary" id="bulkAddBtn" data-i18n="bulkAdd">Bulk Add</button>
     </div>
 
@@ -557,6 +618,47 @@
     </div>
   </div>
 </div>
+
+<div class="modal-backdrop" id="playerDbModal" role="dialog" aria-modal="true">
+  <div class="modal modal-wide">
+    <h3 data-i18n="dbModalTitle">Import Players from Database</h3>
+    <div class="row" style="margin-bottom:10px;align-items:center;">
+      <button type="button" class="secondary" id="dbChooseFileBtn" data-i18n="dbChooseFile">Load JSON…</button>
+      <span class="hint" id="dbStatusText" style="margin:0;flex:1 1 240px;"></span>
+      <select id="dbRatingMode" class="field-select" style="width:auto;" aria-label="Rating source">
+        <option value="dwz" data-i18n="dbRatingDwz">DWZ (fallback Elo)</option>
+        <option value="elo" data-i18n="dbRatingElo">FIDE Elo (fallback DWZ)</option>
+      </select>
+    </div>
+    <div class="row" style="margin-bottom:6px;">
+      <input type="text" id="dbSearchInput" data-i18n-placeholder="dbSearchPlaceholder" placeholder="Search by name, club, or ZPS…" style="flex:1 1 260px;">
+      <input type="text" id="dbGroupInput" list="groupSuggestions" data-i18n-placeholder="playerOtherPlaceholder" placeholder="Group (optional)" style="width:170px;">
+    </div>
+    <div class="hint" id="dbMatchHint" style="margin-top:0;"></div>
+    <div class="db-results-wrap">
+      <table class="db-results-table">
+        <thead><tr>
+          <th style="width:30px;"><input type="checkbox" id="dbSelectAll" aria-label="Select all"></th>
+          <th data-i18n="colName">Name</th>
+          <th style="width:45px;" data-i18n="colGender">m/w</th>
+          <th data-i18n="colTeam">Team</th>
+          <th style="width:95px;" data-i18n="colRating">Rating</th>
+          <th style="width:65px;" data-i18n="colBirthYear">Birth Year</th>
+          <th style="width:72px;"></th>
+        </tr></thead>
+        <tbody id="dbResultsTbody"></tbody>
+      </table>
+      <div class="empty-state" id="dbResultsEmpty" style="padding:18px;"></div>
+    </div>
+    <div class="row" style="justify-content:space-between;align-items:center;margin-top:12px;">
+      <span class="hint" id="dbAddedNotice" style="margin:0;"></span>
+      <div class="row" style="gap:8px;">
+        <button type="button" class="secondary" id="dbCloseBtn" data-i18n="dbCloseBtn">Close</button>
+        <button type="button" id="dbAddSelectedBtn" disabled data-i18n="dbAddSelectedBtn">Add Selected</button>
+      </div>
+    </div>
+  </div>
+</div>
 </div>
 
 <script id="embedded-state" type="application/json"></script>
@@ -573,7 +675,7 @@
     return txt;
   })();
 
-  const APP_VERSION = '1.0.0';
+  const APP_VERSION = '1.1.0';
   const SCHEMA_VERSION = 1;
   const STORAGE_KEY = 'swiss-tournament-state-v3';
   const LEGACY_STORAGE_KEY = 'swiss-tournament-state-v1';
@@ -604,6 +706,25 @@
       playerOtherPlaceholder: 'Group (optional)',
       addPlayer: 'Add Player',
       bulkAdd: 'Bulk Add',
+      importPlayersDb: 'Import Players',
+      dbModalTitle: 'Import Players from Database',
+      dbChooseFile: 'Load JSON…',
+      dbRatingDwz: 'DWZ (fallback Elo)',
+      dbRatingElo: 'FIDE Elo (fallback DWZ)',
+      dbSearchPlaceholder: 'Search by name, club, or ZPS…',
+      dbStatusEmpty: 'No database loaded yet. Click "Load JSON…" to select dsb-players.json.',
+      dbStatusLoaded: ({source, updated, count}) => `${source}${updated ? ' · ' + updated : ''} · ${count.toLocaleString()} players`,
+      dbEmptyNoDb: 'Load a player JSON file (e.g. generated with scripts/update-dsb-db.py) to search and add players.',
+      dbEmptyTypeQuery: 'Type at least 2 characters to search by player name, club, or ZPS.',
+      dbEmptyNoMatch: 'No matching players found.',
+      dbMatchCount: ({shown, total}) => total > shown ? `Showing top ${shown} of ${total.toLocaleString()} matches — narrow your search to see more.` : `${total.toLocaleString()} match(es).`,
+      dbInTournament: 'Added ✓',
+      dbAddOne: '+ Add',
+      dbAddSelectedBtn: 'Add Selected',
+      dbAddSelectedCount: ({n}) => `Add Selected (${n})`,
+      dbAddedCount: ({n}) => `Added ${n} player(s) ✓`,
+      dbCloseBtn: 'Close',
+      dbInvalidJson: 'Could not read player database JSON. Expected a compiled DSB JSON or an array of player objects.',
       colName: 'Name',
       colGender: 'm/w',
       colTeam: 'Team',
@@ -715,6 +836,25 @@
       playerOtherPlaceholder: 'Wettkampfgruppe (optional)',
       addPlayer: 'Spieler hinzufügen',
       bulkAdd: 'Mehrere hinzufügen',
+      importPlayersDb: 'Spieler importieren',
+      dbModalTitle: 'Spieler aus Datenbank importieren',
+      dbChooseFile: 'JSON laden…',
+      dbRatingDwz: 'DWZ (Fallback Elo)',
+      dbRatingElo: 'FIDE Elo (Fallback DWZ)',
+      dbSearchPlaceholder: 'Suche nach Name, Verein oder ZPS…',
+      dbStatusEmpty: 'Noch keine Datenbank geladen. Klicke auf „JSON laden…“, um dsb-players.json auszuwählen.',
+      dbStatusLoaded: ({source, updated, count}) => `${source}${updated ? ' · ' + updated : ''} · ${count.toLocaleString('de-DE')} Spieler`,
+      dbEmptyNoDb: 'Lade eine Spieler-JSON-Datei (z. B. erstellt mit scripts/update-dsb-db.py), um Spieler zu suchen und hinzuzufügen.',
+      dbEmptyTypeQuery: 'Mindestens 2 Zeichen eingeben, um nach Name, Verein oder ZPS zu suchen.',
+      dbEmptyNoMatch: 'Keine passenden Spieler gefunden.',
+      dbMatchCount: ({shown, total}) => total > shown ? `Zeige Top ${shown} von ${total.toLocaleString('de-DE')} Treffern — Suche weiter eingrenzen.` : `${total.toLocaleString('de-DE')} Treffer.`,
+      dbInTournament: 'Hinzugefügt ✓',
+      dbAddOne: '+ Hinzufügen',
+      dbAddSelectedBtn: 'Ausgewählte hinzufügen',
+      dbAddSelectedCount: ({n}) => `Ausgewählte hinzufügen (${n})`,
+      dbAddedCount: ({n}) => `${n} Spieler hinzugefügt ✓`,
+      dbCloseBtn: 'Schließen',
+      dbInvalidJson: 'Spieler-Datenbank-JSON konnte nicht gelesen werden. Erwartet wird eine kompilierte DSB-JSON-Datei oder ein Spieler-Array.',
       colName: 'Name',
       colGender: 'm/w',
       colTeam: 'Team',
@@ -1284,7 +1424,7 @@
     if (playerOtherInput) playerOtherInput.value = '';
     playerNameInput.focus();
   });
-  [playerNameInput, playerRatingInput, playerTeamInput, playerBirthYearInput, playerOtherInput].forEach(inp => {
+  [playerRatingInput, playerTeamInput, playerBirthYearInput, playerOtherInput].forEach(inp => {
     if (inp) inp.addEventListener('keydown', e => { if (e.key === 'Enter') addPlayerBtn.click(); });
   });
 
@@ -1312,6 +1452,522 @@
         else addPlayer(parts[0], null, parts[1], null, null, null);
       }
     });
+  });
+
+  // ---------- Player Database Import (DSB / JSON) ----------
+  const importDbBtn = document.getElementById('importDbBtn');
+  const importDbFile = document.getElementById('importDbFile');
+  const playerDbModal = document.getElementById('playerDbModal');
+  const dbChooseFileBtn = document.getElementById('dbChooseFileBtn');
+  const dbStatusText = document.getElementById('dbStatusText');
+  const dbRatingMode = document.getElementById('dbRatingMode');
+  const dbSearchInput = document.getElementById('dbSearchInput');
+  const dbGroupInput = document.getElementById('dbGroupInput');
+  const dbMatchHint = document.getElementById('dbMatchHint');
+  const dbSelectAll = document.getElementById('dbSelectAll');
+  const dbResultsTbody = document.getElementById('dbResultsTbody');
+  const dbResultsEmpty = document.getElementById('dbResultsEmpty');
+  const dbAddedNotice = document.getElementById('dbAddedNotice');
+  const dbCloseBtn = document.getElementById('dbCloseBtn');
+  const dbAddSelectedBtn = document.getElementById('dbAddSelectedBtn');
+  const playerAcMenu = document.getElementById('playerAcMenu');
+
+  const DB_IDB_NAME = 'brettwerk-player-db';
+  const DB_IDB_STORE = 'kv';
+  const DB_MAX_RESULTS = 100;
+  const AC_MAX_RESULTS = 12;
+  let playerDbMeta = null;
+  let playerDbIndex = [];
+  let playerDbSelected = new Set();
+  let playerDbVisibleIds = [];
+  let playerDbLoadedFromIdb = false;
+  let playerDbSearchTimer = null;
+  let acMatches = [];
+  let acActiveIdx = -1;
+  let acSearchTimer = null;
+
+  function openPlayerDbIdb(){
+    return new Promise((resolve, reject) => {
+      if (typeof indexedDB === 'undefined') return reject(new Error('no idb'));
+      const req = indexedDB.open(DB_IDB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(DB_IDB_STORE)) db.createObjectStore(DB_IDB_STORE);
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function savePlayerDbToIdb(raw, fileName){
+    try {
+      const db = await openPlayerDbIdb();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(DB_IDB_STORE, 'readwrite');
+        tx.objectStore(DB_IDB_STORE).put({ raw, fileName }, 'latest');
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+      db.close();
+    } catch(e) {}
+  }
+
+  async function loadPlayerDbFromIdb(){
+    try {
+      const db = await openPlayerDbIdb();
+      const entry = await new Promise((resolve, reject) => {
+        const tx = db.transaction(DB_IDB_STORE, 'readonly');
+        const req = tx.objectStore(DB_IDB_STORE).get('latest');
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+      db.close();
+      return entry;
+    } catch(e) { return null; }
+  }
+
+  function normalizePlayerDb(parsed, fileName){
+    if (!parsed || typeof parsed !== 'object') return null;
+    const rawList = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.players) ? parsed.players : null);
+    if (!rawList) return null;
+    const clubs = (!Array.isArray(parsed) && parsed.clubs && typeof parsed.clubs === 'object') ? parsed.clubs : {};
+    const indexed = [];
+    for (let i = 0; i < rawList.length; i++){
+      const p = rawList[i];
+      if (!p || typeof p !== 'object') continue;
+      const name = String(p.n !== undefined ? p.n : (p.name || '')).trim();
+      if (!name) continue;
+      const rawG = String(p.g !== undefined ? p.g : (p.gender || '')).trim().toLowerCase();
+      const gender = rawG === 'f' ? 'w' : (rawG === 'w' || rawG === 'm' ? rawG : null);
+      const dwz = parseOptionalInt(p.r !== undefined ? p.r : (p.dwz !== undefined ? p.dwz : p.rating));
+      const elo = parseOptionalInt(p.e !== undefined ? p.e : p.elo);
+      const birthYear = parseOptionalInt(p.y !== undefined ? p.y : p.birthYear);
+      const zps = String(p.c !== undefined ? p.c : (p.zps || '')).trim();
+      const team = String(p.team || p.club || (zps && clubs[zps]) || '').trim();
+      const other = String(p.other || p.group || '').trim();
+      const title = String(p.t || p.title || '').trim();
+      indexed.push({
+        id: i,
+        name,
+        gender,
+        dwz,
+        elo,
+        birthYear,
+        zps,
+        team,
+        other,
+        title,
+        _search: `${name} ${team} ${zps}`.toLowerCase()
+      });
+    }
+    const source = (!Array.isArray(parsed) && parsed.source) ? String(parsed.source) : (fileName || 'JSON');
+    const updatedAt = (!Array.isArray(parsed) && parsed.updatedAt) ? String(parsed.updatedAt) : '';
+    return { meta: { source, updatedAt, count: indexed.length }, indexed };
+  }
+
+  function pickDbRating(rec){
+    const mode = dbRatingMode ? dbRatingMode.value : 'dwz';
+    if (mode === 'elo') return rec.elo !== null ? rec.elo : rec.dwz;
+    return rec.dwz !== null ? rec.dwz : rec.elo;
+  }
+
+  function isDbPlayerInTournament(rec){
+    const nameLc = rec.name.toLowerCase();
+    const teamLc = rec.team.toLowerCase();
+    return state.players.some(p => {
+      if ((p.name || '').trim().toLowerCase() !== nameLc) return false;
+      if (rec.birthYear !== null && p.birthYear !== null && p.birthYear !== undefined) {
+        return p.birthYear === rec.birthYear;
+      }
+      if (teamLc && p.team) return p.team.trim().toLowerCase() === teamLc;
+      return true;
+    });
+  }
+
+  function updateDbStatusAndButtons(){
+    if (importDbBtn) {
+      importDbBtn.title = playerDbMeta
+        ? t('dbStatusLoaded', { source: playerDbMeta.source, updated: playerDbMeta.updatedAt, count: playerDbMeta.count })
+        : t('dbStatusEmpty');
+    }
+    if (dbStatusText) {
+      dbStatusText.textContent = playerDbMeta
+        ? t('dbStatusLoaded', { source: playerDbMeta.source, updated: playerDbMeta.updatedAt, count: playerDbMeta.count })
+        : t('dbStatusEmpty');
+    }
+    if (dbAddSelectedBtn) {
+      const n = playerDbSelected.size;
+      dbAddSelectedBtn.disabled = n === 0;
+      dbAddSelectedBtn.textContent = n > 0 ? t('dbAddSelectedCount', { n }) : t('dbAddSelectedBtn');
+    }
+    if (dbSelectAll) {
+      const selectable = playerDbVisibleIds.filter(id => !isDbPlayerInTournament(playerDbIndex[id]));
+      dbSelectAll.disabled = selectable.length === 0;
+      dbSelectAll.checked = selectable.length > 0 && selectable.every(id => playerDbSelected.has(id));
+    }
+  }
+
+  function renderDbResults(){
+    if (!dbResultsTbody || !dbResultsEmpty) return;
+    dbResultsTbody.innerHTML = '';
+    playerDbVisibleIds = [];
+    if (dbMatchHint) dbMatchHint.textContent = '';
+
+    if (!playerDbIndex.length) {
+      dbResultsEmpty.style.display = 'block';
+      dbResultsEmpty.textContent = t('dbEmptyNoDb');
+      updateDbStatusAndButtons();
+      return;
+    }
+
+    const q = (dbSearchInput ? dbSearchInput.value : '').trim().toLowerCase();
+    const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
+    const showAllSmall = playerDbIndex.length <= 200 && tokens.length === 0;
+    if (!showAllSmall && q.length < 2) {
+      dbResultsEmpty.style.display = 'block';
+      dbResultsEmpty.textContent = t('dbEmptyTypeQuery');
+      updateDbStatusAndButtons();
+      return;
+    }
+
+    const matches = [];
+    let totalMatches = 0;
+    for (let i = 0; i < playerDbIndex.length; i++){
+      const rec = playerDbIndex[i];
+      let ok = true;
+      for (let k = 0; k < tokens.length; k++){
+        if (!rec._search.includes(tokens[k])) { ok = false; break; }
+      }
+      if (!ok) continue;
+      totalMatches++;
+      if (matches.length < DB_MAX_RESULTS) matches.push(rec);
+    }
+
+    if (!matches.length) {
+      dbResultsEmpty.style.display = 'block';
+      dbResultsEmpty.textContent = t('dbEmptyNoMatch');
+      updateDbStatusAndButtons();
+      return;
+    }
+
+    dbResultsEmpty.style.display = 'none';
+    if (dbMatchHint) dbMatchHint.textContent = t('dbMatchCount', { shown: matches.length, total: totalMatches });
+
+    const frag = document.createDocumentFragment();
+    matches.forEach(rec => {
+      playerDbVisibleIds.push(rec.id);
+      const inTour = isDbPlayerInTournament(rec);
+      const tr = document.createElement('tr');
+      if (inTour) tr.className = 'db-in-tournament';
+
+      const cbTd = document.createElement('td');
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.disabled = inTour;
+      cb.checked = !inTour && playerDbSelected.has(rec.id);
+      cb.addEventListener('change', () => {
+        if (cb.checked) playerDbSelected.add(rec.id);
+        else playerDbSelected.delete(rec.id);
+        updateDbStatusAndButtons();
+      });
+      cbTd.appendChild(cb);
+      tr.appendChild(cbTd);
+
+      const nameTd = document.createElement('td');
+      nameTd.textContent = rec.title ? `${rec.title} ${rec.name}` : rec.name;
+      tr.appendChild(nameTd);
+
+      const gTd = document.createElement('td');
+      gTd.textContent = rec.gender || '–';
+      tr.appendChild(gTd);
+
+      const teamTd = document.createElement('td');
+      teamTd.textContent = rec.team || rec.zps || '–';
+      tr.appendChild(teamTd);
+
+      const rTd = document.createElement('td');
+      const primary = pickDbRating(rec);
+      if (rec.dwz !== null && rec.elo !== null) {
+        rTd.textContent = dbRatingMode && dbRatingMode.value === 'elo'
+          ? `${rec.elo} (${rec.dwz})`
+          : `${rec.dwz} (${rec.elo})`;
+      } else {
+        rTd.textContent = primary !== null ? String(primary) : '–';
+      }
+      tr.appendChild(rTd);
+
+      const yTd = document.createElement('td');
+      yTd.textContent = rec.birthYear !== null ? String(rec.birthYear) : '–';
+      tr.appendChild(yTd);
+
+      const actTd = document.createElement('td');
+      if (inTour) {
+        const span = document.createElement('span');
+        span.className = 'hint';
+        span.style.margin = '0';
+        span.textContent = t('dbInTournament');
+        actTd.appendChild(span);
+      } else {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'secondary db-quick-add';
+        btn.textContent = t('dbAddOne');
+        btn.addEventListener('click', () => {
+          const grp = dbGroupInput ? dbGroupInput.value.trim() : '';
+          addPlayer(rec.name, pickDbRating(rec), rec.team, rec.birthYear, grp || rec.other, rec.gender);
+          playerDbSelected.delete(rec.id);
+          if (dbAddedNotice) dbAddedNotice.textContent = t('dbAddedCount', { n: 1 });
+          renderDbResults();
+        });
+        actTd.appendChild(btn);
+      }
+      tr.appendChild(actTd);
+
+      frag.appendChild(tr);
+    });
+    dbResultsTbody.appendChild(frag);
+    updateDbStatusAndButtons();
+  }
+
+  function applyLoadedPlayerDb(parsed, fileName, persist){
+    const normalized = normalizePlayerDb(parsed, fileName);
+    if (!normalized) {
+      alert(t('dbInvalidJson'));
+      return false;
+    }
+    playerDbMeta = normalized.meta;
+    playerDbIndex = normalized.indexed;
+    playerDbSelected.clear();
+    if (persist) savePlayerDbToIdb(parsed, fileName);
+    renderDbResults();
+    if (dbSearchInput) dbSearchInput.focus();
+    return true;
+  }
+
+  async function ensurePlayerDbLoaded(){
+    if (playerDbIndex.length || playerDbLoadedFromIdb) return;
+    playerDbLoadedFromIdb = true;
+    const cached = await loadPlayerDbFromIdb();
+    if (cached && cached.raw) {
+      applyLoadedPlayerDb(cached.raw, cached.fileName, false);
+    }
+  }
+
+  function closePlayerAc(){
+    acMatches = [];
+    acActiveIdx = -1;
+    if (playerAcMenu) {
+      playerAcMenu.classList.remove('open');
+      playerAcMenu.innerHTML = '';
+    }
+  }
+
+  function selectPlayerAc(rec){
+    if (!rec) return;
+    playerNameInput.value = rec.name;
+    if (playerGenderInput) playerGenderInput.value = rec.gender || '';
+    if (playerTeamInput) playerTeamInput.value = rec.team || '';
+    const r = pickDbRating(rec);
+    playerRatingInput.value = r !== null ? String(r) : '';
+    if (playerBirthYearInput) playerBirthYearInput.value = rec.birthYear !== null ? String(rec.birthYear) : '';
+    if (playerOtherInput && rec.other && !playerOtherInput.value.trim()) playerOtherInput.value = rec.other;
+    closePlayerAc();
+    playerNameInput.focus();
+  }
+
+  function updatePlayerAcHighlight(){
+    if (!playerAcMenu) return;
+    const items = playerAcMenu.querySelectorAll('.player-ac-item');
+    items.forEach((el, idx) => {
+      el.classList.toggle('active', idx === acActiveIdx);
+      if (idx === acActiveIdx) el.scrollIntoView({ block: 'nearest' });
+    });
+  }
+
+  function renderPlayerAc(){
+    if (!playerAcMenu || !playerNameInput) return;
+    const q = playerNameInput.value.trim().toLowerCase();
+    if (!playerDbIndex.length || q.length < 2) {
+      closePlayerAc();
+      return;
+    }
+    const tokens = q.split(/\s+/).filter(Boolean);
+    const matches = [];
+    for (let i = 0; i < playerDbIndex.length; i++){
+      const rec = playerDbIndex[i];
+      let ok = true;
+      for (let k = 0; k < tokens.length; k++){
+        if (!rec._search.includes(tokens[k])) { ok = false; break; }
+      }
+      if (!ok) continue;
+      matches.push(rec);
+      if (matches.length >= AC_MAX_RESULTS) break;
+    }
+    if (!matches.length) {
+      closePlayerAc();
+      return;
+    }
+    acMatches = matches;
+    acActiveIdx = -1;
+    playerAcMenu.innerHTML = '';
+    const frag = document.createDocumentFragment();
+    matches.forEach((rec, idx) => {
+      const inTour = isDbPlayerInTournament(rec);
+      const item = document.createElement('div');
+      item.className = 'player-ac-item' + (inTour ? ' in-tour' : '');
+      item.setAttribute('role', 'option');
+
+      const main = document.createElement('div');
+      main.className = 'player-ac-main';
+      const nameEl = document.createElement('div');
+      nameEl.className = 'player-ac-name';
+      nameEl.textContent = (rec.title ? `${rec.title} ${rec.name}` : rec.name) + (inTour ? ` (${t('dbInTournament')})` : '');
+      const subEl = document.createElement('div');
+      subEl.className = 'player-ac-sub';
+      subEl.textContent = [rec.team || rec.zps, rec.gender].filter(Boolean).join(' · ');
+      main.appendChild(nameEl);
+      if (subEl.textContent) main.appendChild(subEl);
+
+      const meta = document.createElement('div');
+      meta.className = 'player-ac-meta';
+      const r = pickDbRating(rec);
+      if (r !== null) {
+        const rSpan = document.createElement('span');
+        rSpan.className = 'player-ac-rating';
+        rSpan.textContent = String(r);
+        meta.appendChild(rSpan);
+      }
+      if (rec.birthYear !== null) {
+        const ySpan = document.createElement('span');
+        ySpan.textContent = (r !== null ? ' · ' : '') + String(rec.birthYear);
+        meta.appendChild(ySpan);
+      }
+
+      item.appendChild(main);
+      item.appendChild(meta);
+      item.addEventListener('mousedown', e => {
+        e.preventDefault();
+        selectPlayerAc(rec);
+      });
+      item.addEventListener('mouseenter', () => {
+        acActiveIdx = idx;
+        updatePlayerAcHighlight();
+      });
+      frag.appendChild(item);
+    });
+    playerAcMenu.appendChild(frag);
+    playerAcMenu.classList.add('open');
+  }
+
+  if (playerNameInput) {
+    playerNameInput.addEventListener('input', () => {
+      clearTimeout(acSearchTimer);
+      acSearchTimer = setTimeout(renderPlayerAc, 90);
+    });
+    playerNameInput.addEventListener('keydown', e => {
+      const open = playerAcMenu && playerAcMenu.classList.contains('open') && acMatches.length > 0;
+      if (open && e.key === 'ArrowDown') {
+        e.preventDefault();
+        acActiveIdx = (acActiveIdx + 1) % acMatches.length;
+        updatePlayerAcHighlight();
+        return;
+      }
+      if (open && e.key === 'ArrowUp') {
+        e.preventDefault();
+        acActiveIdx = acActiveIdx <= 0 ? acMatches.length - 1 : acActiveIdx - 1;
+        updatePlayerAcHighlight();
+        return;
+      }
+      if (open && e.key === 'Escape') {
+        e.preventDefault();
+        closePlayerAc();
+        return;
+      }
+      if (e.key === 'Enter') {
+        if (open && acActiveIdx >= 0 && acMatches[acActiveIdx]) {
+          e.preventDefault();
+          selectPlayerAc(acMatches[acActiveIdx]);
+        } else {
+          closePlayerAc();
+          addPlayerBtn.click();
+        }
+      }
+    });
+    playerNameInput.addEventListener('blur', () => {
+      setTimeout(closePlayerAc, 120);
+    });
+  }
+
+  async function openPlayerDbModal(){
+    if (!playerDbModal) return;
+    if (dbAddedNotice) dbAddedNotice.textContent = '';
+    playerDbModal.classList.add('open');
+    await ensurePlayerDbLoaded();
+    renderDbResults();
+    if (playerDbIndex.length && dbSearchInput) dbSearchInput.focus();
+  }
+
+  function closePlayerDbModal(){
+    if (playerDbModal) playerDbModal.classList.remove('open');
+  }
+
+  if (importDbBtn) importDbBtn.addEventListener('click', () => { openPlayerDbModal(); });
+  if (dbChooseFileBtn && importDbFile) dbChooseFileBtn.addEventListener('click', () => importDbFile.click());
+  if (importDbFile) {
+    importDbFile.addEventListener('change', e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || ''));
+          applyLoadedPlayerDb(parsed, file.name, true);
+        } catch(err) {
+          alert(t('dbInvalidJson'));
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+      importDbFile.value = '';
+    });
+  }
+  if (dbSearchInput) {
+    dbSearchInput.addEventListener('input', () => {
+      clearTimeout(playerDbSearchTimer);
+      playerDbSearchTimer = setTimeout(renderDbResults, 120);
+    });
+  }
+  if (dbRatingMode) dbRatingMode.addEventListener('change', renderDbResults);
+  if (dbSelectAll) {
+    dbSelectAll.addEventListener('change', () => {
+      playerDbVisibleIds.forEach(id => {
+        if (isDbPlayerInTournament(playerDbIndex[id])) return;
+        if (dbSelectAll.checked) playerDbSelected.add(id);
+        else playerDbSelected.delete(id);
+      });
+      renderDbResults();
+    });
+  }
+  if (dbAddSelectedBtn) {
+    dbAddSelectedBtn.addEventListener('click', () => {
+      const grp = dbGroupInput ? dbGroupInput.value.trim() : '';
+      let added = 0;
+      Array.from(playerDbSelected).forEach(id => {
+        const rec = playerDbIndex[id];
+        if (!rec || isDbPlayerInTournament(rec)) return;
+        addPlayer(rec.name, pickDbRating(rec), rec.team, rec.birthYear, grp || rec.other, rec.gender);
+        added++;
+      });
+      playerDbSelected.clear();
+      if (dbAddedNotice && added > 0) dbAddedNotice.textContent = t('dbAddedCount', { n: added });
+      renderDbResults();
+    });
+  }
+  if (dbCloseBtn) dbCloseBtn.addEventListener('click', closePlayerDbModal);
+  if (playerDbModal) {
+    playerDbModal.addEventListener('click', e => { if (e.target === playerDbModal) closePlayerDbModal(); });
+  }
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && playerDbModal && playerDbModal.classList.contains('open')) closePlayerDbModal();
   });
 
   numRoundsInput.addEventListener('input', () => {
@@ -2577,6 +3233,7 @@
   numRoundsInput.value = state.numRounds || 5;
   gamesPerMatchInput.value = state.gamesPerMatch || 1;
   renderPlayers();
+  ensurePlayerDbLoaded();
   if (state.started) {
     showTournament();
   }
