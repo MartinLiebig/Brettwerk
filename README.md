@@ -1,4 +1,4 @@
-# ♞ Brettwerk `v1.1.0`
+# ♞ Brettwerk `v1.1.1`
 
 Ein schlanker, komplett offline-fähiger **Schachturnier-Manager nach dem Schweizer System** in einer einzigen HTML-Datei ([`swiss.html`](swiss.html)) – ohne Server, ohne Installation und ohne externe Abhängigkeiten.
 
@@ -41,7 +41,7 @@ Entwickelt für Vereins-, Schulschach- und Open-Turniere.
 3. *(Empfohlen)* Oben rechts auf **HTML speichern** klicken und eine Datei (z. B. `Vereinsmeisterschaft-2026.html`) wählen – in Chrome/Edge werden ab dann alle Ergebnisse **automatisch direkt in diese HTML-Datei** gespeichert.
 4. Spieler einzeln anlegen oder per **Mehrere hinzufügen** (*Bulk Add*) kommagetrennt einfügen (alle Felder nach dem Namen sind optional):
    ```text
-   Name, m/w, Wertungszahl, Team, Geburtsjahr, Wettkampfgruppe
+   Name, m/w/d, Wertungszahl, Team, Geburtsjahr, Wettkampfgruppe
    Clara Bergmann, w, 1350, Schiller-Gymnasium, 2010, Klasse 9-13
    Jonas Weber, m, 1480, SV Musterstadt, 2009, Klasse 9-13
    ```

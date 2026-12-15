@@ -112,7 +112,12 @@ def compile_dsb_zip(
             continue
 
         raw_gender = (row.get("Geschlecht") or "").strip().lower()
-        gender = "w" if raw_gender in ("w", "f") else ("m" if raw_gender == "m" else None)
+        if raw_gender in ("w", "f"):
+            gender = "w"
+        elif raw_gender in ("m", "d"):
+            gender = raw_gender
+        else:
+            gender = None
 
         dwz = parse_int(row.get("DWZ"))
         elo = parse_int(row.get("FIDE-Elozahl"))

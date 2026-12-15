@@ -5,6 +5,16 @@ Das Projekt orientiert sich an [Semantic Versioning](https://semver.org/lang/de/
 
 ---
 
+## [1.1.1] – 2026-12-15
+
+### Geändert
+- **Geschlechtsauswahl (`m/w/d` / `m/f/d`) & englische Bezeichnung:**
+  - Auf Englisch heißt das Feld nun durchgängig **`Gender`** mit den Optionen **`m` / `f` / `d`**.
+  - Auf Deutsch stehen die Optionen **`m` / `w` / `d`** zur Verfügung.
+  - Beim Umschalten zwischen `DE` und `EN` werden Dropdowns, Tabellen, Autovervollständigung und DB-Import live aktualisiert; Bulk-Import und [`scripts/update-dsb-db.py`](scripts/update-dsb-db.py) unterstützen nun ebenfalls `d`.
+
+---
+
 ## [1.1.0] – 2026-12-14
 
 ### Hinzugefügt

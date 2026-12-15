@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Brettwerk — Swiss Tournament Bracket v1.1.0
+  Brettwerk — Swiss Tournament Bracket v1.1.1
   Copyright (c) 2026 Martin Liebig - SV Bottrop 1921
   Licensed under the MIT License. See LICENSE file for details.
 -->
@@ -410,7 +410,7 @@
   <div class="title-row">
     <h1 data-i18n="appTitle">Swiss Tournament Bracket</h1>
     <span class="club-tag">&#9822; SV Bottrop 1921</span>
-    <span class="version-tag" id="versionBadge">v1.1.0</span>
+    <span class="version-tag" id="versionBadge">v1.1.1</span>
   </div>
   <div class="row">
     <div class="lang-toggle" role="group" aria-label="Language">
@@ -451,10 +451,11 @@
         <input type="text" id="playerName" autocomplete="off" data-i18n-placeholder="playerNamePlaceholder" placeholder="Player name" style="width:180px;">
         <div class="player-ac-menu" id="playerAcMenu" role="listbox"></div>
       </div>
-      <select id="playerGender" class="field-select" style="width:85px;" aria-label="Gender">
-        <option value="">&ndash;</option>
-        <option value="w">w</option>
+      <select id="playerGender" class="field-select" style="width:92px;" aria-label="Gender">
+        <option value="" data-i18n="colGender">Gender</option>
         <option value="m">m</option>
+        <option value="w" data-i18n="genderFemale">f</option>
+        <option value="d">d</option>
       </select>
       <input type="text" id="playerTeam" list="teamSuggestions" data-i18n-placeholder="playerTeamPlaceholder" placeholder="Team (optional)" style="width:140px;">
       <datalist id="teamSuggestions"></datalist>
@@ -474,7 +475,7 @@
         <thead><tr>
           <th style="width:36px;">#</th>
           <th data-i18n="colName">Name</th>
-          <th style="width:60px;" data-i18n="colGender">m/w</th>
+          <th style="width:68px;" data-i18n="colGender">Gender</th>
           <th data-i18n="colTeam">Team</th>
           <th data-i18n="colRating">Rating</th>
           <th data-i18n="colBirthYear">Birth Year</th>
@@ -520,7 +521,7 @@
         <thead><tr>
           <th>#</th>
           <th data-i18n="colPlayer">Player</th>
-          <th id="standingsGenderHeader" style="display:none;width:54px;" data-i18n="colGender">m/w</th>
+          <th id="standingsGenderHeader" style="display:none;width:64px;" data-i18n="colGender">Gender</th>
           <th id="standingsTeamHeader" style="display:none;" data-i18n="colTeam">Team</th>
           <th data-i18n="colRating">Rating</th>
           <th id="standingsBirthYearHeader" style="display:none;" data-i18n="colBirthYear">Birth Year</th>
@@ -571,11 +572,12 @@
       <label class="form-field full"><span data-i18n="colName">Name</span>
         <input type="text" id="editPlayerName">
       </label>
-      <label class="form-field"><span data-i18n="colGender">m/w</span>
+      <label class="form-field"><span data-i18n="colGender">Gender</span>
         <select id="editPlayerGender" class="field-select">
           <option value="">&ndash;</option>
-          <option value="w">w</option>
           <option value="m">m</option>
+          <option value="w" data-i18n="genderFemale">f</option>
+          <option value="d">d</option>
         </select>
       </label>
       <label class="form-field"><span data-i18n="colTeam">Team</span>
@@ -640,7 +642,7 @@
         <thead><tr>
           <th style="width:30px;"><input type="checkbox" id="dbSelectAll" aria-label="Select all"></th>
           <th data-i18n="colName">Name</th>
-          <th style="width:45px;" data-i18n="colGender">m/w</th>
+          <th style="width:60px;" data-i18n="colGender">Gender</th>
           <th data-i18n="colTeam">Team</th>
           <th style="width:95px;" data-i18n="colRating">Rating</th>
           <th style="width:65px;" data-i18n="colBirthYear">Birth Year</th>
@@ -675,7 +677,7 @@
     return txt;
   })();
 
-  const APP_VERSION = '1.1.0';
+  const APP_VERSION = '1.1.1';
   const SCHEMA_VERSION = 1;
   const STORAGE_KEY = 'swiss-tournament-state-v3';
   const LEGACY_STORAGE_KEY = 'swiss-tournament-state-v1';
@@ -726,7 +728,8 @@
       dbCloseBtn: 'Close',
       dbInvalidJson: 'Could not read player database JSON. Expected a compiled DSB JSON or an array of player objects.',
       colName: 'Name',
-      colGender: 'm/w',
+      colGender: 'Gender',
+      genderFemale: 'f',
       colTeam: 'Team',
       colRating: 'Rating',
       colBirthYear: 'Birth Year',
@@ -779,7 +782,7 @@
       startHintWarnRounds: ({requested, maxR}) => `Warning: ${requested} round(s) requested, but only ${maxR} are possible without repeating a pairing. Rounds beyond ${maxR} will repeat opponents.`,
       startHintWillRun: ({requested}) => `Will run ${requested} round(s).`,
       confirmWithdraw: ({name}) => `Withdraw ${name} from the tournament? Their results so far are kept, but they will not be paired in future rounds.`,
-      promptBulkAdd: 'Paste one player per line (comma-separated, optional fields):\nName, m/w, Rating, Team, Birth Year, Group\ne.g. Clara Bergmann, w, 1350, Chess Club West, 2010, U18',
+      promptBulkAdd: 'Paste one player per line (comma-separated, optional fields):\nName, m/f/d, Rating, Team, Birth Year, Group\ne.g. Clara Bergmann, f, 1350, Chess Club West, 2010, U18',
       confirmStartExceeds: ({count, maxR, requested}) => `With ${count} players, only ${maxR} round(s) are possible without repeating a pairing. You requested ${requested}. Rounds beyond ${maxR} will be forced to repeat opponents. Continue anyway?`,
       alertForcedRematch: 'Note: this round contains a repeated pairing because no fresh opponent was available.',
       resetModalTitle: 'Reset Tournament',
@@ -856,7 +859,8 @@
       dbCloseBtn: 'Schließen',
       dbInvalidJson: 'Spieler-Datenbank-JSON konnte nicht gelesen werden. Erwartet wird eine kompilierte DSB-JSON-Datei oder ein Spieler-Array.',
       colName: 'Name',
-      colGender: 'm/w',
+      colGender: 'm/w/d',
+      genderFemale: 'w',
       colTeam: 'Team',
       colRating: 'Elo / DWZ',
       colBirthYear: 'Geburtsjahr',
@@ -909,7 +913,7 @@
       startHintWarnRounds: ({requested, maxR}) => `Warnung: ${requested} Runde(n) eingestellt, aber nur ${maxR} sind ohne Wiederholungspaarung möglich. Runden nach Runde ${maxR} wiederholen Gegner.`,
       startHintWillRun: ({requested}) => `Es werden ${requested} Runde(n) gespielt.`,
       confirmWithdraw: ({name}) => `${name} aus dem Turnier zurückziehen? Bisherige Ergebnisse bleiben erhalten, aber in zukünftigen Runden wird nicht mehr gepaart.`,
-      promptBulkAdd: 'Einen Spieler pro Zeile einfügen (kommagetrennt, optionale Felder):\nName, m/w, Wertungszahl, Team, Geburtsjahr, Wettkampfgruppe\nz. B. Clara Bergmann, w, 1350, Schiller-Gymnasium, 2010, Klasse 9-13',
+      promptBulkAdd: 'Einen Spieler pro Zeile einfügen (kommagetrennt, optionale Felder):\nName, m/w/d, Wertungszahl, Team, Geburtsjahr, Wettkampfgruppe\nz. B. Clara Bergmann, w, 1350, Schiller-Gymnasium, 2010, Klasse 9-13',
       confirmStartExceeds: ({count, maxR, requested}) => `Mit ${count} Spielern sind nur ${maxR} Runde(n) ohne Wiederholungspaarung möglich. Eingestellt sind ${requested}. Runden nach Runde ${maxR} erzwingen Wiederholungen. Trotzdem fortfahren?`,
       alertForcedRematch: 'Hinweis: Diese Runde enthält eine Wiederholungspaarung, da kein neuer Gegner verfügbar war.',
       resetModalTitle: 'Turnier zurücksetzen',
@@ -990,6 +994,21 @@
     applyStaticTranslations();
     renderPlayers();
     if (state.started) renderTournament();
+    if (typeof playerDbModal !== 'undefined' && playerDbModal && playerDbModal.classList.contains('open')) renderDbResults();
+  }
+
+  function normalizeGender(raw){
+    const g = String(raw || '').trim().toLowerCase();
+    if (g === 'f' || g === 'w') return 'w';
+    if (g === 'm' || g === 'd') return g;
+    return null;
+  }
+
+  function formatGender(raw){
+    const g = normalizeGender(raw);
+    if (!g) return '';
+    if (g === 'w') return currentLang === 'de' ? 'w' : 'f';
+    return g;
   }
 
   function uidTournament(){ return 't_' + Math.random().toString(36).slice(2,10); }
@@ -1260,7 +1279,7 @@
   function openEditPlayerModal(player){
     editingPlayerId = player.id;
     editPlayerNameInput.value = player.name || '';
-    if (editPlayerGenderInput) editPlayerGenderInput.value = player.gender || '';
+    if (editPlayerGenderInput) editPlayerGenderInput.value = normalizeGender(player.gender) || '';
     editPlayerTeamInput.value = player.team || '';
     editPlayerRatingInput.value = player.rating !== null && player.rating !== undefined ? player.rating : '';
     editPlayerBirthYearInput.value = player.birthYear !== null && player.birthYear !== undefined ? player.birthYear : '';
@@ -1285,7 +1304,7 @@
       const newName = editPlayerNameInput.value.trim();
       if (!newName) { editPlayerNameInput.focus(); return; }
       player.name = newName;
-      player.gender = editPlayerGenderInput ? (editPlayerGenderInput.value || null) : (player.gender || null);
+      player.gender = editPlayerGenderInput ? normalizeGender(editPlayerGenderInput.value) : normalizeGender(player.gender);
       player.team = editPlayerTeamInput.value.trim() || null;
       player.rating = parseOptionalInt(editPlayerRatingInput.value);
       player.birthYear = parseOptionalInt(editPlayerBirthYearInput.value);
@@ -1322,7 +1341,7 @@
 
       tr.innerHTML = `<td>${i+1}</td>
         <td>${escapeHtml(p.name)}</td>
-        <td>${p.gender ? escapeHtml(p.gender) : '&mdash;'}</td>
+        <td>${formatGender(p.gender) ? escapeHtml(formatGender(p.gender)) : '&mdash;'}</td>
         <td>${p.team ? escapeHtml(p.team) : '&mdash;'}</td>
         <td>${p.rating !== null && p.rating !== undefined ? escapeHtml(p.rating) : '&mdash;'}</td>
         <td>${p.birthYear !== null && p.birthYear !== undefined ? escapeHtml(p.birthYear) : '&mdash;'}</td>
@@ -1391,8 +1410,7 @@
     const parsedBirthYear = parseOptionalInt(birthYear);
     const cleanTeam = (team || '').trim() || null;
     const cleanOther = (other || '').trim() || null;
-    const rawGender = (gender || '').trim().toLowerCase();
-    const cleanGender = rawGender === 'f' ? 'w' : (rawGender === 'w' || rawGender === 'm' ? rawGender : null);
+    const cleanGender = normalizeGender(gender);
     state.players.push({
       id: uid(),
       name,
@@ -1440,8 +1458,8 @@
         return;
       }
       const secondLower = parts[1].toLowerCase();
-      if (secondLower === 'w' || secondLower === 'f' || secondLower === 'm') {
-        // Format: Name, m/w, Rating, Team, Birth Year, Other
+      if (secondLower === 'w' || secondLower === 'f' || secondLower === 'm' || secondLower === 'd') {
+        // Format: Name, m/w/d (or m/f/d), Rating, Team, Birth Year, Other
         addPlayer(parts[0], parts[2], parts[3], parts[4], parts.slice(5).join(', '), secondLower);
       } else if (parts.length >= 3) {
         // Legacy format without gender: Name, Rating, Team, Birth Year, Other
@@ -1537,8 +1555,7 @@
       if (!p || typeof p !== 'object') continue;
       const name = String(p.n !== undefined ? p.n : (p.name || '')).trim();
       if (!name) continue;
-      const rawG = String(p.g !== undefined ? p.g : (p.gender || '')).trim().toLowerCase();
-      const gender = rawG === 'f' ? 'w' : (rawG === 'w' || rawG === 'm' ? rawG : null);
+      const gender = normalizeGender(p.g !== undefined ? p.g : p.gender);
       const dwz = parseOptionalInt(p.r !== undefined ? p.r : (p.dwz !== undefined ? p.dwz : p.rating));
       const elo = parseOptionalInt(p.e !== undefined ? p.e : p.elo);
       const birthYear = parseOptionalInt(p.y !== undefined ? p.y : p.birthYear);
@@ -1678,7 +1695,7 @@
       tr.appendChild(nameTd);
 
       const gTd = document.createElement('td');
-      gTd.textContent = rec.gender || '–';
+      gTd.textContent = formatGender(rec.gender) || '–';
       tr.appendChild(gTd);
 
       const teamTd = document.createElement('td');
@@ -1765,7 +1782,7 @@
   function selectPlayerAc(rec){
     if (!rec) return;
     playerNameInput.value = rec.name;
-    if (playerGenderInput) playerGenderInput.value = rec.gender || '';
+    if (playerGenderInput) playerGenderInput.value = normalizeGender(rec.gender) || '';
     if (playerTeamInput) playerTeamInput.value = rec.team || '';
     const r = pickDbRating(rec);
     playerRatingInput.value = r !== null ? String(r) : '';
@@ -1824,7 +1841,7 @@
       nameEl.textContent = (rec.title ? `${rec.title} ${rec.name}` : rec.name) + (inTour ? ` (${t('dbInTournament')})` : '');
       const subEl = document.createElement('div');
       subEl.className = 'player-ac-sub';
-      subEl.textContent = [rec.team || rec.zps, rec.gender].filter(Boolean).join(' · ');
+      subEl.textContent = [rec.team || rec.zps, formatGender(rec.gender)].filter(Boolean).join(' · ');
       main.appendChild(nameEl);
       if (subEl.textContent) main.appendChild(subEl);
 
@@ -3198,7 +3215,7 @@
         ? ` <span class="badge best-woman-badge">${escapeHtml(wonWomanGroup ? t('bestWomanInGroupBadge', { group: wonWomanGroup }) : t('bestWomanBadge'))}</span>`
         : '';
       const withdrawnTag = entry.player.active === false ? ` <span class="badge withdrawn-badge">${escapeHtml(t('withdrawn'))}</span>` : '';
-      const genderCell = hasGender ? `<td>${entry.player.gender ? escapeHtml(entry.player.gender) : '&mdash;'}</td>` : '';
+      const genderCell = hasGender ? `<td>${formatGender(entry.player.gender) ? escapeHtml(formatGender(entry.player.gender)) : '&mdash;'}</td>` : '';
       const teamCell = hasTeams ? `<td>${entry.player.team ? escapeHtml(entry.player.team) : '&mdash;'}</td>` : '';
       const birthYearCell = hasBirthYear ? `<td>${entry.player.birthYear !== null && entry.player.birthYear !== undefined ? escapeHtml(entry.player.birthYear) : '&mdash;'}</td>` : '';
       const otherCell = hasOther ? `<td>${entry.player.other ? escapeHtml(entry.player.other) : '&mdash;'}</td>` : '';
