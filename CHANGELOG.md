@@ -5,6 +5,13 @@ Das Projekt orientiert sich an [Semantic Versioning](https://semver.org/lang/de/
 
 ---
 
+## [1.2.1] – 2026-12-18
+
+### Dokumentation
+- [`README.md`](README.md) vollständig für [`round-robin.html`](round-robin.html) (Rutschsystem, Live-SVG-Schema, Sonneborn-Berger, Kreuztabelle), [`scripts/update-dsb-db.py`](scripts/update-dsb-db.py) (DSB-Datenbank & Autovervollständigung) sowie die lokalisierte Geschlechtsauswahl (`m/w/d` / `m/f/d`) auf Deutsch und Englisch aktualisiert.
+
+---
+
 ## [1.2.0] – 2026-12-18
 
 ### Hinzugefügt
