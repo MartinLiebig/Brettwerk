@@ -1,6 +1,6 @@
-# ♞ Brettwerk `v1.1.1`
+# ♞ Brettwerk `v1.2.0`
 
-Ein schlanker, komplett offline-fähiger **Schachturnier-Manager nach dem Schweizer System** in einer einzigen HTML-Datei ([`swiss.html`](swiss.html)) – ohne Server, ohne Installation und ohne externe Abhängigkeiten.
+Ein schlanker, komplett offline-fähiger **Schachturnier-Manager** in jeweils einer einzigen HTML-Datei – **Schweizer System** ([`swiss.html`](swiss.html)) und **Rundenturnier im Rutschsystem** ([`round-robin.html`](round-robin.html)) – ohne Server, ohne Installation und ohne externe Abhängigkeiten.
 
 Entwickelt für Vereins-, Schulschach- und Open-Turniere.
 
@@ -24,6 +24,9 @@ Entwickelt für Vereins-, Schulschach- und Open-Turniere.
   - **Einzelwertung:** Punkte, (optional Brettpunkte), **Buchholz-Wertung** (Spielfrei zählt als virtueller Gegner mit der eigenen Punktzahl), Wertungszahl und S–U–N-Bilanz.
   - **Gruppensieger:** Automatische Auswertung und farbliche Hervorhebung für *Gesamtsieger(in)* und *Beste Spielerin* je Wettkampfgruppe (z. B. `U14`, `Klasse 5-8`).
   - **Team-Wertung:** Automatische Mannschaftstabelle aus der Punktesumme (und Buchholz-Summe) der **Top-4-Spieler** jedes Teams / Vereins / jeder Schule.
+- **Rundenturnier im Rutschsystem ([`round-robin.html`](round-robin.html)):**
+  - **Live-Sitzplan- & Wechsel-Schema (SVG) direkt oben auf der Seite:** Zeigt für jede Runde alle Bretter, Farben (`Weiß`/`Schwarz`), Live-Ergebnisse sowie die Wechselpfeile im Uhrzeigersinn (bei gerader Spielerzahl bleibt Platz 1 an Brett 1 sitzen; bei ungerader Spielerzahl rücken alle Spieler am Spielfrei-Platz vorbei).
+  - Unterstützt **Einfachrundig (1×)** und **Doppelrundig (2× mit Farbwechsel)**, Plätze mischen, **Sonneborn-Berger-Feinwertung** sowie eine vollständige **`N × N`-Kreuztabelle**.
 - **DSB-Spielerdatenbank & Autovervollständigung:**
   - Über [`scripts/update-dsb-db.py`](scripts/update-dsb-db.py) lässt sich der aktuelle DSB-DWZ-Datenbestand (inkl. FIDE-Elo, Titel, Verein, Geburtsjahr und Geschlecht) herunterladen und in eine kompakte JSON-Datei (`dsb-players.json`) kompilieren.
   - Einmalig über **„Spieler importieren"** geladen, steht die Datenbank sowohl für die **Live-Autovervollständigung direkt im Namensfeld** (mit Tastatursteuerung `↑`/`↓` + `Enter`) als auch für die Mehrfachauswahl nach Name, Verein oder ZPS bereit – zwischengespeichert im Browser (`IndexedDB`), sodass gespeicherte Turnier-HTML-Dateien klein und datenschutzfreundlich bleiben.

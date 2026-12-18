@@ -5,6 +5,17 @@ Das Projekt orientiert sich an [Semantic Versioning](https://semver.org/lang/de/
 
 ---
 
+## [1.2.0] – 2026-12-18
+
+### Hinzugefügt
+- **Rundenturnier im Rutschsystem ([`round-robin.html`](round-robin.html)):**
+  - Gleiches Design, Zweisprachigkeit (`DE`/`EN`), `HTML speichern` mit Live-Auto-Save, JSON-Backup, `Gender`/`m/w/d`-Auswahl, Bulk-Import sowie DSB-JSON-Spielerdatenbank & Live-Autovervollständigung wie [`swiss.html`](swiss.html).
+  - **Live-SVG-Sitzplan & Wechselrichtung oben auf der Seite:** Zeigt vor dem Start eine Vorschau und während des Turniers für jede Runde die echten Spieler, Farben, Brett-Ergebnisse, den fixierten Platz 1 (`📌 BLEIBT`) bei gerader Spielerzahl bzw. den `SPIELFREI`-Platz bei ungerader Spielerzahl sowie alle Wechselpfeile im Uhrzeigersinn.
+  - **Rutschsystem-Spielplan:** Einfachrundig (`1×`) und Doppelrundig (`2×` mit Farbwechsel), Plätze mischen, Mini-Matches, `0`-Punkte-Spielfrei, Runden-Tabs inkl. Vorherige/Nächste Runde.
+  - **Auswertung:** **Sonneborn-Berger** als Feinwertung, **`N × N`-Kreuztabelle**, Gruppensieger und Top-4-Team-Wertung.
+
+---
+
 ## [1.1.1] – 2026-12-15
 
 ### Geändert
